@@ -319,6 +319,26 @@
     });
 
     document.querySelector('.filters').hidden = false;
+
+    // Open the calendar at the month of the next event (today counts too).
+    // Nothing to change here: it reads the dates from the <time datetime="..."> tags.
+    (function () {
+      if (location.hash) return;   // a link to a specific spot wins
+      var now = new Date();
+      var today = now.getFullYear() + '-' +
+        String(now.getMonth() + 1).padStart(2, '0') + '-' +
+        String(now.getDate()).padStart(2, '0');
+      var next = null;
+      document.querySelectorAll('.event-row time').forEach(function (t) {
+        var d = t.getAttribute('datetime');
+        if (d >= today && (!next || d < next.getAttribute('datetime'))) next = t;
+      });
+      if (!next) return;           // season over: just start at the top
+      var month = next.closest('.month');
+      if (month === document.querySelector('.month')) return; // already the first month
+      month.style.scrollMarginTop = '1rem';
+      month.scrollIntoView({ block: 'start' });
+    })();
   </script>
 </body>
 </html>
